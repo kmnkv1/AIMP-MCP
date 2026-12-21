@@ -9,6 +9,7 @@
 #include <ws2tcpip.h>
 #include <oleauto.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -46,7 +47,7 @@ using namespace std::chrono_literals;
 using winrt::Windows::Data::Json::JsonObject;
 using winrt::Windows::Data::Json::JsonValueType;
 
-#define AIMP_MCP_VERSION L"1.0.0"
+#define AIMP_MCP_VERSION L"1.0.1"
 constexpr unsigned short kPort = 7731;
 constexpr size_t kMaxBody = 1 << 20;
 constexpr const wchar_t* kModernVersion = L"2026-07-28";
@@ -1277,6 +1278,21 @@ private:
         return result.Done();
     }
 
+    static std::vector<std::wstring> Folders(IAIMPPlaylistPreimageFolders* preimage) {
+        std::vector<std::wstring> folders;
+        for (int i = 0; i < preimage->ItemsGetCount(); ++i) {
+            // The C++ SDK header says IAIMPString*, but AIMP writes an IAIMPString** (Delphi: out Path).
+            ComPtr<IAIMPString> path;
+            BOOL subfolders = FALSE;
+            if (SUCCEEDED(preimage->ItemsGet(i, reinterpret_cast<IAIMPString*>(path.GetAddressOf()), &subfolders)) && path) {
+                folders.push_back(FromAimpString(path.Get()));
+            } else {
+                path.Detach();
+            }
+        }
+        return folders;
+    }
+
     std::wstring AddFolder(const Args& args) {
         auto folders = Get<std::vector<std::wstring>>(args, L"folders").value_or(std::vector<std::wstring>{});
         if (folders.empty()) {
@@ -1322,8 +1338,15 @@ private:
             Check(playlists_->CreatePlaylist(aimpName.Get(), FALSE, &playlist), L"AIMP could not create the playlist.");
         }
         const BOOL recursive = Get<bool>(args, L"recursive").value_or(true);
+        auto known = Folders(preimage.Get());
+        for (auto& folder : known) {
+            folder = Lower(folder);
+        }
         for (const auto& folder : folders) {
-            preimage->ItemsAdd(MakeAimpString(core_.Get(), folder).Get(), recursive);
+            if (std::ranges::find(known, Lower(folder)) == known.end()) {
+                known.push_back(Lower(folder));
+                preimage->ItemsAdd(MakeAimpString(core_.Get(), folder).Get(), recursive);
+            }
         }
         preimage->SetValueAsInt32(AIMP_PLAYLISTPREIMAGE_PROPID_AUTOSYNC, 1);
         preimage->SetValueAsInt32(AIMP_PLAYLISTPREIMAGE_PROPID_AUTOSYNC_ON_STARTUP, 1);
@@ -1339,15 +1362,8 @@ private:
             throw ToolError(L"AIMP dropped the folder link of the playlist.");
         }
         std::vector<std::wstring> watched;
-        for (int i = 0; i < preimage->ItemsGetCount(); ++i) {
-            // The C++ SDK header says IAIMPString*, but AIMP writes an IAIMPString** (Delphi: out Path).
-            ComPtr<IAIMPString> path;
-            BOOL subfolders = FALSE;
-            if (SUCCEEDED(preimage->ItemsGet(i, reinterpret_cast<IAIMPString*>(path.GetAddressOf()), &subfolders)) && path) {
-                watched.push_back(Q(FromAimpString(path.Get())));
-            } else {
-                path.Detach();
-            }
+        for (const auto& folder : Folders(preimage.Get())) {
+            watched.push_back(Q(folder));
         }
         return Obj().Raw(L"playlist", PlaylistObj(playlist.Get()).Done()).Raw(L"folders", Join(watched))
             .Str(L"note", L"AIMP loads the files in the background; get_playlist lists them in a few seconds.").Done();

@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-21
+
+### Fixed
+
+- `add_folder` no longer adds a folder the playlist already follows, which listed its tracks twice.
+
+### Changed
+
+- The 32-bit build is now tested in a running AIMP 5.40 x86 too.
+
 ## [1.0.0] - 2026-12-21
 
 The first public release: an MCP server inside AIMP, for AIMP 6 and AIMP 5.40, 64-bit and 32-bit.
@@ -25,4 +35,5 @@ The first public release: an MCP server inside AIMP, for AIMP 6 and AIMP 5.40, 6
 - Listens on 127.0.0.1 only and rejects foreign Host and Origin headers (DNS rebinding).
 - Passwords and tokens in stream URLs and settings are hidden from agents.
 
+[1.0.1]: https://github.com/kmnkv1/AIMP-MCP/releases/tag/v1.0.1
 [1.0.0]: https://github.com/kmnkv1/AIMP-MCP/releases/tag/v1.0.0
