@@ -1,0 +1,92 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            platform: x64
+          - arch: x86
+            platform: Win32
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the source, changelog and tag name the same version
+        shell: pwsh
+        run: ./.github/check-version.ps1 -Tag $(if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { '' })
+
+      - name: Cache AIMP SDK
+        uses: actions/cache@v6
+        with:
+          path: build/_deps/aimp_sdk_v600
+          key: aimp-sdk-v600-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Build
+        run: |
+          cmake -S . -B build -A ${{ matrix.platform }}
+          cmake --build build --config Release
+
+      - name: Check that AIMP can load it
+        # AIMP looks for this export; the x86 build needs the pragma in Plugin.cpp to keep the name undecorated.
+        shell: pwsh
+        run: |
+          $dumpbin = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find 'VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
+          $exports = & $dumpbin /exports build\Release\aimp_mcp.dll
+          if (-not ($exports -match '\sAIMPPluginGetHeader$')) { $exports; throw 'AIMPPluginGetHeader is not exported' }
+
+      - name: Stage
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path stage\aimp_mcp | Out-Null
+          Copy-Item build\Release\aimp_mcp.dll stage\aimp_mcp\
+
+      - uses: actions/upload-artifact@v7
+        with:
+          # Unpacks as aimp_mcp\aimp_mcp.dll, ready for AIMP's Plugins folder.
+          name: aimp_mcp-${{ matrix.arch }}
+          path: stage/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for arch in x64 x86; do
+            (cd "artifacts/aimp_mcp-$arch" && zip -r "../../aimp_mcp-${GITHUB_REF_NAME}-$arch.zip" aimp_mcp)
+          done
+          # AIMP's add-on package, installed by opening it: a zip of a folder named after the plugin,
+          # with the 32-bit DLL in the folder and the 64-bit one in x64 (see "AIMP Addon Package" in the SDK).
+          mkdir -p pack/aimp_mcp/x64
+          cp artifacts/aimp_mcp-x86/aimp_mcp/aimp_mcp.dll pack/aimp_mcp/
+          cp artifacts/aimp_mcp-x64/aimp_mcp/aimp_mcp.dll pack/aimp_mcp/x64/
+          (cd pack && zip -r -D "../aimp_mcp-${GITHUB_REF_NAME}.aimppack" aimp_mcp) # -D: files only, no folder entries
+          files="aimp_mcp-${GITHUB_REF_NAME}.aimppack aimp_mcp-${GITHUB_REF_NAME}-x64.zip aimp_mcp-${GITHUB_REF_NAME}-x86.zip"
+          bash .github/release-notes.sh "$GITHUB_REF_NAME" $files > notes.md
+          gh release create "$GITHUB_REF_NAME" $files --repo "$GITHUB_REPOSITORY" --draft --notes-file notes.md --title "$GITHUB_REF_NAME"
