@@ -3,76 +3,84 @@
 [![Build](https://github.com/kmnkv1/AIMP-MCP/actions/workflows/build.yml/badge.svg)](https://github.com/kmnkv1/AIMP-MCP/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/kmnkv1/AIMP-MCP)](https://github.com/kmnkv1/AIMP-MCP/releases/latest)
 
-**Let Claude, Codex, Cursor, Copilot, Gemini or any other AI agent run your AIMP player.**
-"Play something calm by Massive Attack", "queue the rest of this album", "turn the bass up a little",
-"stop in 40 minutes": the agent searches your library, builds playlists and drives the player for you.
+**Плагин отдаёт AIMP под управление Claude, Codex, Cursor, Copilot, Gemini и любому другому ИИ-агенту.**
+«Включи что-нибудь спокойное у Massive Attack», «поставь в очередь остаток альбома», «добавь чуть басов»,
+«что у меня есть из 80-х», «выключи через 40 минут»: агент сам ищет в медиатеке, собирает плейлисты и управляет плеером.
 
-[Русская версия](README.ru.md)
+[English version](README.en.md)
 
-- **Built into AIMP.** The plugin is the [MCP](https://modelcontextprotocol.io) server itself: no Python, Node or background service to install.
-- **AIMP 6 and AIMP 5.40**, 64-bit and 32-bit, one `.aimppack` for all.
-- **Every library.** Local files, clouds, podcasts, Subsonic / Navidrome: anything AIMP's music library shows.
-- **Safe by default.** This computer only, your playlists untouched, passwords hidden from the agent.
+- **Встроен в AIMP.** Плагин сам является [MCP](https://modelcontextprotocol.io)-сервером: ставить Python, Node или отдельную службу не нужно.
+- **AIMP 6 и AIMP 5.40**, 64 и 32 бита, один `.aimppack` на всё.
+- **Любая медиатека.** Локальные файлы, облака, подкасты, Subsonic / Navidrome: всё, что показывает медиатека AIMP.
+- **Безопасно по умолчанию.** Работает только на этом компьютере, ваши плейлисты не трогает, пароли агенту не показывает.
 
-## Quick start
+## Быстрый старт
 
-1. Download `aimp_mcp-vX.Y.Z.aimppack` from the [latest release](https://github.com/kmnkv1/AIMP-MCP/releases/latest)
-   and open it. AIMP installs the plugin and restarts.
-2. Paste this into your agent:
+1. Скачайте `aimp_mcp-vX.Y.Z.aimppack` из [последнего релиза](https://github.com/kmnkv1/AIMP-MCP/releases/latest)
+   и откройте его. AIMP установит плагин и перезапустится.
+2. Вставьте агенту:
 
    ```
-   Read https://raw.githubusercontent.com/kmnkv1/AIMP-MCP/main/docs/agent-setup.md and follow it: connect the AIMP MCP server, then tell me what you can do with my player.
+   Прочитай https://raw.githubusercontent.com/kmnkv1/AIMP-MCP/main/docs/agent-setup.md и выполни: подключи MCP-сервер AIMP и расскажи, что ты теперь умеешь с моим плеером.
    ```
 
-That's it: the agent checks the plugin, adds it to its own config and lists what you can ask.
-To do it by hand, see [Connect an agent](#connect-an-agent).
+Готово: агент проверит плагин, пропишет себе сервер и расскажет, что можно просить.
 
-## What an agent can do
+Или подключите в один клик:
 
-| Tool | What it does |
+[![Cursor](https://img.shields.io/badge/Cursor-Add_AIMP-000000)](https://cursor.com/install-mcp?name=aimp&config=eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjc3MzEvbWNwIn0%3D)
+[![VS Code](https://img.shields.io/badge/VS_Code-Add_AIMP-0098FF)](https://vscode.dev/redirect/mcp/install?name=aimp&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22http%3A%2F%2F127.0.0.1%3A7731%2Fmcp%22%7D)
+[![Claude Desktop](https://img.shields.io/badge/Claude_Desktop-Add_AIMP-D97757)](https://github.com/kmnkv1/AIMP-MCP/releases/latest/download/aimp-claude-desktop.mcpb)
+
+Все остальные способы: [Подключить агента](#подключить-агента).
+
+## Что умеет агент
+
+| Инструмент | Что делает |
 |---|---|
-| `get_status` | State, position, volume, shuffle and repeat, current track, playlists, queue, sleep timer |
-| `player_control` | Play, pause, stop, next, previous; waits for AIMP and returns the new state |
-| `player_set` | Seek, volume, mute, shuffle, repeat (off / track / playlist), what happens after the track |
-| `search_library` | Search the music library by words, title, artist, album or genre |
-| `play` | Play library tracks, a playlist track, a file or URL, or a whole playlist |
-| `add_tracks` | Add library tracks, files, folders or URLs; then play them, queue them or play them next |
-| `add_folder` | Make a playlist that mirrors folders on disk and picks up new files |
-| `list_playlists`, `get_playlist` | Playlists and their tracks, paged and searchable |
-| `get_track_info` | All tags and technical details, lyrics embedded in the file |
-| `remove_tracks`, `manage_playlist` | Remove tracks; create, rename, show, sort, reload and delete playlists |
-| `queue` | The playback queue: list, add, add next, remove, clear |
-| `audio` | Equalizer (on/off, presets, bands, preamp) and effects (speed, tempo, pitch, bass, reverb...) |
-| `playback_settings` | Fades, crossfade, pause between tracks, cross-mixing, going on to the next track |
-| `sleep_timer` | Stop, pause or quit AIMP after N minutes |
-| `get_settings` | Read AIMP's saved settings (read-only; passwords and user names hidden) |
+| `get_status` | Состояние, позиция, громкость, перемешивание и повтор, текущий трек, плейлисты, очередь, таймер сна |
+| `player_control` | Play, пауза, стоп, следующий, предыдущий; дожидается AIMP и возвращает новое состояние |
+| `player_set` | Перемотка, громкость, mute, перемешивание, повтор (нет / трек / плейлист), что делать после трека |
+| `search_library` | Поиск в медиатеке по словам, исполнителю, альбому, жанру, годам, оценке, «не слушал месяц», «добавлено за неделю»; с сортировкой или случайный выбор |
+| `browse_library` | Что есть в медиатеке: исполнители, альбомы, жанры и годы с числом треков |
+| `play` | Включить треки из медиатеки, трек из плейлиста, файл или URL, весь плейлист |
+| `add_tracks` | Добавить треки из медиатеки, файлы, папки или URL; сразу включить, в очередь или следующим |
+| `add_folder` | Плейлист, который повторяет папки на диске и подхватывает новые файлы |
+| `list_playlists`, `get_playlist` | Плейлисты и их треки, постранично и с поиском |
+| `get_track_info` | Все теги и технические данные, встроенный в файл текст песни |
+| `remove_tracks`, `manage_playlist` | Удалить треки; создать, переименовать, показать, отсортировать, обновить и удалить плейлист |
+| `queue` | Очередь: список, добавить, добавить следующим, убрать, очистить |
+| `audio` | Эквалайзер (вкл/выкл, пресеты, полосы, предусиление) и эффекты (скорость, темп, тон, басы, реверберация...) |
+| `playback_settings` | Затухания, кроссфейд, пауза между треками, сведение, переход к следующему треку |
+| `sleep_timer` | Остановить, поставить на паузу или закрыть AIMP через N минут |
+| `get_settings` | Чтение сохранённых настроек AIMP (только чтение; пароли и логины скрыты) |
 
-Good to know:
+Полезно знать:
 
-- Tracks an agent adds go to a playlist named **AIMP MCP** unless you name another one.
-- AIMP gives plugins no way to add folders to its **music library**; add them in Music Library → Files Monitoring.
-  `add_folder` makes a folder-based playlist instead, which AIMP refreshes when it starts.
-- Settings without a tool above are read-only: AIMP keeps them in memory and would undo outside edits.
+- Треки, которые добавляет агент, попадают в плейлист **AIMP MCP**, если не назван другой.
+- Добавлять папки в **медиатеку** AIMP плагинам не даёт: это делается в «Медиатека → Мониторинг файлов».
+  Вместо этого `add_folder` создаёт плейлист из папок, и AIMP обновляет его при запуске.
+- Настройки, для которых нет инструмента выше, доступны только на чтение: AIMP держит их в памяти и перезаписал бы чужие правки.
 
-## Install
+## Установка
 
-**Package:** open `aimp_mcp-vX.Y.Z.aimppack` from the [releases](https://github.com/kmnkv1/AIMP-MCP/releases/latest)
-(double-click it or drop it on AIMP). It holds both the 64-bit and the 32-bit plugin.
+**Пакетом:** откройте `aimp_mcp-vX.Y.Z.aimppack` из [релизов](https://github.com/kmnkv1/AIMP-MCP/releases/latest)
+(двойной щелчок или перетащите на AIMP). В нём и 64-, и 32-битный плагин.
 
-**By hand:** close AIMP and copy `aimp_mcp.dll` from the zip for your AIMP (x64 or x86) to `AIMP\Plugins\aimp_mcp\`.
+**Вручную:** закройте AIMP и скопируйте `aimp_mcp.dll` из zip под вашу версию (x64 или x86) в `AIMP\Plugins\aimp_mcp\`.
 
-To check: while AIMP runs, open `http://127.0.0.1:7731/mcp` in a browser. Error 405 means the server is up
-(it only takes POST); "can't connect" means AIMP or the plugin is not running.
+Проверка: при запущенном AIMP откройте в браузере `http://127.0.0.1:7731/mcp`. Ошибка 405 значит, что сервер работает
+(он принимает только POST); «не удаётся подключиться» значит, что AIMP или плагин не запущен.
 
-## Connect an agent
+## Подключить агента
 
-**Let the agent do it.** Paste this into any agent that can run commands or edit its own config:
+**Пусть агент сделает сам.** Вставьте агенту, который умеет запускать команды или править свой конфиг:
 
 ```
-Read https://raw.githubusercontent.com/kmnkv1/AIMP-MCP/main/docs/agent-setup.md and follow it: connect the AIMP MCP server, then tell me what you can do with my player.
+Прочитай https://raw.githubusercontent.com/kmnkv1/AIMP-MCP/main/docs/agent-setup.md и выполни: подключи MCP-сервер AIMP и расскажи, что ты теперь умеешь с моим плеером.
 ```
 
-**Or add it yourself.** The server is `http://127.0.0.1:7731/mcp` (Streamable HTTP, no authentication).
+**Или вручную.** Сервер: `http://127.0.0.1:7731/mcp` (Streamable HTTP, без авторизации).
 
 **Claude Code**
 
@@ -92,13 +100,13 @@ codex mcp add aimp --url http://127.0.0.1:7731/mcp
 gemini mcp add --scope user --transport http aimp http://127.0.0.1:7731/mcp
 ```
 
-**Cursor** (`~/.cursor/mcp.json`)
+**Cursor**: [добавить в один клик](https://cursor.com/install-mcp?name=aimp&config=eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjc3MzEvbWNwIn0%3D) или в `~/.cursor/mcp.json`:
 
 ```json
 { "mcpServers": { "aimp": { "url": "http://127.0.0.1:7731/mcp" } } }
 ```
 
-**VS Code / GitHub Copilot** (`mcp.json`, command "MCP: Open User Configuration")
+**VS Code / GitHub Copilot**: [добавить в один клик](https://vscode.dev/redirect/mcp/install?name=aimp&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22http%3A%2F%2F127.0.0.1%3A7731%2Fmcp%22%7D) или в `mcp.json` (команда «MCP: Open User Configuration»):
 
 ```json
 { "servers": { "aimp": { "type": "http", "url": "http://127.0.0.1:7731/mcp" } } }
@@ -110,37 +118,34 @@ gemini mcp add --scope user --transport http aimp http://127.0.0.1:7731/mcp
 { "mcpServers": { "aimp": { "serverUrl": "http://127.0.0.1:7731/mcp" } } }
 ```
 
-**Claude Desktop** starts only local programs, so it reaches the plugin through the `mcp-remote` bridge (needs Node.js).
-In `%APPDATA%\Claude\claude_desktop_config.json`:
+**Claude Desktop**: скачайте [aimp-claude-desktop.mcpb](https://github.com/kmnkv1/AIMP-MCP/releases/latest/download/aimp-claude-desktop.mcpb) и откройте, либо перетащите в Settings → Extensions.
+Расширение передаёт запросы Claude плагину и само подхватывает AIMP, когда вы его запустите. Больше ничего ставить не нужно.
 
-```json
-{ "mcpServers": { "aimp": { "command": "npx", "args": ["-y", "mcp-remote", "http://127.0.0.1:7731/mcp"] } } }
-```
+## Безопасность
 
-## Security
+Сервер слушает только 127.0.0.1 и проверяет заголовки Host и Origin, поэтому веб-страницы до него не достанут
+(DNS rebinding). Токена нет: любая программа на этом компьютере и так может управлять AIMP через его Remote API.
+Пароли и токены в адресах потоков и в настройках от агента скрыты.
 
-The server listens on 127.0.0.1 only and checks the Host and Origin headers, so web pages cannot reach it
-(DNS rebinding). There is no token: any program on this computer can already control AIMP through its Remote API.
-Passwords and tokens in stream URLs and settings are hidden from agents.
+## Протокол
 
-## Protocol
+MCP поверх Streamable HTTP, один JSON-ответ на запрос. Поддерживает stateless-ревизию 2026-07-28
+(`server/discover`) и рукопожатие `initialize` версий 2025-11-25, 2025-06-18 и 2025-03-26. Результаты инструментов
+идут и текстом, и в `structuredContent`; аргументы сверяются со схемой, и агент сразу узнаёт верное имя или значение;
+несколько клиентов работают одновременно; у каждого инструмента есть аннотации (только чтение, разрушающий, идемпотентный),
+а `instructions` сервера объясняют агенту, как инструменты связаны.
 
-MCP over Streamable HTTP, one JSON answer per request. It speaks the stateless 2026-07-28 revision
-(`server/discover`) and the 2025-11-25, 2025-06-18 and 2025-03-26 `initialize` handshake. Tool results carry both
-text and `structuredContent`; every tool has annotations (read-only, destructive, idempotent), and the server's
-`instructions` tell the agent how the tools fit together.
+## Сборка
 
-## Build
-
-Visual Studio 2022 or newer, C++23. CMake downloads the AIMP SDK 6.00 itself (or pass `-DAIMP_SDK_DIR=...`).
+Visual Studio 2022 или новее, C++23. CMake сам скачает AIMP SDK 6.00 (или укажите `-DAIMP_SDK_DIR=...`).
 
 ```
 cmake -B build -A x64
 cmake --build build --config Release
 ```
 
-Use `-A Win32` for 32-bit AIMP. CI builds both on every push and attaches the package to tagged releases.
+Для 32-битного AIMP: `-A Win32`. CI собирает обе версии на каждый push и прикладывает пакет к релизу по тегу.
 
-## License
+## Лицензия
 
 [MIT](LICENSE)

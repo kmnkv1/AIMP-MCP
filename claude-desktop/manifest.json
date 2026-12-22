@@ -1,0 +1,21 @@
+{
+  "manifest_version": "0.3",
+  "name": "aimp-mcp",
+  "display_name": "AIMP",
+  "version": "0.0.0",
+  "description": "Control the AIMP music player: search the library, play, build playlists, queue, equalizer, sleep timer.",
+  "long_description": "Connects Claude Desktop to the AIMP MCP plugin. Install the plugin in AIMP first: https://github.com/kmnkv1/AIMP-MCP",
+  "author": { "name": "kmnkv1", "url": "https://github.com/kmnkv1" },
+  "repository": { "type": "git", "url": "https://github.com/kmnkv1/AIMP-MCP.git" },
+  "homepage": "https://github.com/kmnkv1/AIMP-MCP",
+  "support": "https://github.com/kmnkv1/AIMP-MCP/issues",
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/index.js"] }
+  },
+  "tools_generated": true,
+  "keywords": ["aimp", "music", "player"],
+  "license": "MIT",
+  "compatibility": { "platforms": ["win32"], "runtimes": { "node": ">=18" } }
+}

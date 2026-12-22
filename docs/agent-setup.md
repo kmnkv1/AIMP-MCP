@@ -39,7 +39,7 @@ Use the entry for the client you are running in. The server name is `aimp`. If a
 | Cursor | `~/.cursor/mcp.json`: `{"mcpServers":{"aimp":{"url":"http://127.0.0.1:7731/mcp"}}}` |
 | VS Code (Copilot) | user `mcp.json` (command "MCP: Open User Configuration"): `{"servers":{"aimp":{"type":"http","url":"http://127.0.0.1:7731/mcp"}}}` |
 | Windsurf | `~/.codeium/windsurf/mcp_config.json`: `{"mcpServers":{"aimp":{"serverUrl":"http://127.0.0.1:7731/mcp"}}}` |
-| Claude Desktop | `%APPDATA%\Claude\claude_desktop_config.json` (needs Node.js): `{"mcpServers":{"aimp":{"command":"npx","args":["-y","mcp-remote","http://127.0.0.1:7731/mcp"]}}}` |
+| Claude Desktop | Ask the user to download https://github.com/kmnkv1/AIMP-MCP/releases/latest/download/aimp-claude-desktop.mcpb and open it (double-click); Claude Desktop shows an Install button. |
 | Other | Any MCP client that speaks Streamable HTTP: URL `http://127.0.0.1:7731/mcp`. Clients that only start local programs can use `npx -y mcp-remote http://127.0.0.1:7731/mcp`. |
 
 Merge the entry into an existing JSON file; do not overwrite the user's other servers.
@@ -56,7 +56,9 @@ Call `get_status` once to confirm it works. Then write to the user, in their lan
 
 - that AIMP is connected, and what is playing (from `get_status`);
 - what they can ask you, for example:
-  - play music: "play something by Radiohead", "put on the album OK Computer", "play this next";
+  - play music: "play something by Radiohead", "put on the album OK Computer", "play this next",
+    "twenty random tracks I have not heard for a month";
+  - explore the library: "what do I have from the 80s", "which genres are there", "my highest rated albums";
   - control playback: pause, skip, volume, shuffle, repeat, seek, "stop in 30 minutes";
   - playlists and queue: show, create, sort, clean up, queue tracks, "add my folder D:\Music as a playlist";
   - sound: equalizer presets and bands, speed, tempo, pitch, bass, reverb, crossfade;

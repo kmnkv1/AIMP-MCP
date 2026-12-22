@@ -87,6 +87,9 @@ jobs:
           cp artifacts/aimp_mcp-x86/aimp_mcp/aimp_mcp.dll pack/aimp_mcp/
           cp artifacts/aimp_mcp-x64/aimp_mcp/aimp_mcp.dll pack/aimp_mcp/x64/
           (cd pack && zip -r -D "../aimp_mcp-${GITHUB_REF_NAME}.aimppack" aimp_mcp) # -D: files only, no folder entries
-          files="aimp_mcp-${GITHUB_REF_NAME}.aimppack aimp_mcp-${GITHUB_REF_NAME}-x64.zip aimp_mcp-${GITHUB_REF_NAME}-x86.zip"
+          # The Claude Desktop extension is a zip too.
+          sed -i "s/\"version\": \"0.0.0\"/\"version\": \"${GITHUB_REF_NAME#v}\"/" claude-desktop/manifest.json
+          (cd claude-desktop && zip ../aimp-claude-desktop.mcpb manifest.json index.js)
+          files="aimp_mcp-${GITHUB_REF_NAME}.aimppack aimp_mcp-${GITHUB_REF_NAME}-x64.zip aimp_mcp-${GITHUB_REF_NAME}-x86.zip aimp-claude-desktop.mcpb"
           bash .github/release-notes.sh "$GITHUB_REF_NAME" $files > notes.md
           gh release create "$GITHUB_REF_NAME" $files --repo "$GITHUB_REPOSITORY" --draft --notes-file notes.md --title "$GITHUB_REF_NAME"

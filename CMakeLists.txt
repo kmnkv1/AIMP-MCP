@@ -22,11 +22,11 @@ if(NOT EXISTS "${AIMP_SDK_DIR}/Sources/Cpp/apiPlugin.h")
   set(AIMP_SDK_DIR "${_sdk}" CACHE PATH "" FORCE)
 endif()
 
-add_library(aimp_mcp SHARED src/Plugin.cpp)
+add_library(aimp_mcp SHARED src/Plugin.cpp src/Server.cpp src/Player.cpp src/Library.cpp)
 target_include_directories(aimp_mcp PRIVATE "${AIMP_SDK_DIR}/Sources/Cpp" src)
 target_compile_definitions(aimp_mcp PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
 target_link_libraries(aimp_mcp PRIVATE ws2_32 oleaut32 windowsapp)
 # C4828: the AIMP SDK headers carry a few non-UTF-8 bytes in comments.
-target_compile_options(aimp_mcp PRIVATE /W4 /permissive- /EHsc /utf-8 /wd4100 /wd4828 /bigobj)
+target_compile_options(aimp_mcp PRIVATE /W4 /permissive- /EHsc /utf-8 /wd4100 /wd4828 /bigobj /MP)
 # Ship only the DLL, without the Visual C++ Redistributable.
 set_property(TARGET aimp_mcp PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
