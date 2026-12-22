@@ -36,6 +36,7 @@ jobs:
               description: "Control the AIMP music player: library search, playlists, queue, equalizer, sleep timer.",
               version: $version,
               websiteUrl: $repo,
+              icons: [{ src: "https://raw.githubusercontent.com/kmnkv1/AIMP-MCP/main/claude-desktop/icon.png", mimeType: "image/png", sizes: ["512x512"] }],
               repository: { url: $repo, source: "github" },
               packages: [{ registryType: "mcpb", identifier: $file, version: $version, fileSha256: $sha, transport: { type: "stdio" } }]
             }' | tee server.json

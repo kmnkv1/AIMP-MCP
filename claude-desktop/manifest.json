@@ -9,6 +9,7 @@
   "repository": { "type": "git", "url": "https://github.com/kmnkv1/AIMP-MCP.git" },
   "homepage": "https://github.com/kmnkv1/AIMP-MCP",
   "support": "https://github.com/kmnkv1/AIMP-MCP/issues",
+  "icon": "icon.png",
   "server": {
     "type": "node",
     "entry_point": "index.js",

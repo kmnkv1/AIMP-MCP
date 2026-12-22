@@ -1,3 +1,5 @@
+<img src="docs/icon.svg" alt="" width="96">
+
 # AIMP MCP
 
 [![Build](https://github.com/kmnkv1/AIMP-MCP/actions/workflows/build.yml/badge.svg)](https://github.com/kmnkv1/AIMP-MCP/actions/workflows/build.yml)
