@@ -4,6 +4,7 @@
 
 [![Build](https://github.com/kmnkv1/AIMP-MCP/actions/workflows/build.yml/badge.svg)](https://github.com/kmnkv1/AIMP-MCP/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/kmnkv1/AIMP-MCP)](https://github.com/kmnkv1/AIMP-MCP/releases/latest)
+[![Glama](https://glama.ai/mcp/servers/kmnkv1/AIMP-MCP/badges/score.svg)](https://glama.ai/mcp/servers/kmnkv1/AIMP-MCP)
 
 **Let Claude, Codex, Cursor, Copilot, Gemini or any other AI agent run your AIMP player.**
 "Play something calm by Massive Attack", "queue the rest of this album", "turn the bass up a little",

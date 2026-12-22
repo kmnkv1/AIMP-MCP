@@ -4,6 +4,7 @@
 
 [![Build](https://github.com/kmnkv1/AIMP-MCP/actions/workflows/build.yml/badge.svg)](https://github.com/kmnkv1/AIMP-MCP/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/kmnkv1/AIMP-MCP)](https://github.com/kmnkv1/AIMP-MCP/releases/latest)
+[![Glama](https://glama.ai/mcp/servers/kmnkv1/AIMP-MCP/badges/score.svg)](https://glama.ai/mcp/servers/kmnkv1/AIMP-MCP)
 
 **Плагин отдаёт AIMP под управление Claude, Codex, Cursor, Copilot, Gemini и любому другому ИИ-агенту.**
 «Включи что-нибудь спокойное у Massive Attack», «поставь в очередь остаток альбома», «добавь чуть басов»,
