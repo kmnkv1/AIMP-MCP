@@ -1,0 +1,50 @@
+name: MCP Registry
+
+# Lists a published release in the official MCP Registry (registry.modelcontextprotocol.io), which other catalogues read.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v1.1.0
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # proves to the registry that this repository is kmnkv1's
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      PUBLISHER: v1.8.41
+      PUBLISHER_SHA256: 19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
+    steps:
+      - name: Describe the release
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern aimp-claude-desktop.mcpb
+          jq -n --arg version "${TAG#v}" --arg repo "https://github.com/$GITHUB_REPOSITORY" \
+            --arg file "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/aimp-claude-desktop.mcpb" \
+            --arg sha "$(sha256sum aimp-claude-desktop.mcpb | cut -d' ' -f1)" '{
+              "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+              name: "io.github.kmnkv1/aimp-mcp",
+              title: "AIMP",
+              description: "Control the AIMP music player: library search, playlists, queue, equalizer, sleep timer.",
+              version: $version,
+              websiteUrl: $repo,
+              repository: { url: $repo, source: "github" },
+              packages: [{ registryType: "mcpb", identifier: $file, version: $version, fileSha256: $sha, transport: { type: "stdio" } }]
+            }' | tee server.json
+
+      - name: Publish
+        run: |
+          curl -sSfL -o publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER/mcp-publisher_linux_amd64.tar.gz"
+          echo "$PUBLISHER_SHA256  publisher.tar.gz" | sha256sum -c
+          tar xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
