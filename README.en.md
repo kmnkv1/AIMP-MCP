@@ -9,6 +9,8 @@
 
 [Русская версия](README.md)
 
+![The user asks an agent for calm music, more bass and a 40 minute timer, and AIMP does it](docs/demo.en.gif)
+
 - **Built into AIMP.** The plugin is the [MCP](https://modelcontextprotocol.io) server itself: no Python, Node or background service to install.
 - **AIMP 6 and AIMP 5.40**, 64-bit and 32-bit, one `.aimppack` for all.
 - **Every library.** Local files, clouds, podcasts, Subsonic / Navidrome: anything AIMP's music library shows.
